@@ -1,22 +1,24 @@
-# Minimum Variance Portfolio with Markowitz's Model
+# Minimum Variance Portfolio and Tangent Portafolio with Markowitz's Model
 
-**Construcción de una cartera de mínima varianza mediante el modelo de Markowitz**
+**Construcción de una cartera de mínima varianza y de una cartera tangente mediante el modelo de Markowitz**
 
 ## Overview
 
-This project builds a minimum variance portfolio from four large-cap U.S. stocks from different sectors — Apple (AAPL), The Coca-Cola Company (KO), JPMorgan Chase & Co. (JPM) and Chevron Corporation (CVX) — using Markowitz's portfolio theory. Daily closing prices for 2017–2018 are downloaded from Yahoo Finance, transformed into log returns, analyzed descriptively, and used to estimate the covariance matrix and the optimal weights that minimize portfolio risk.
+This project constructs a minimum variance portfolio and a tangent portfolio from four large-cap U.S. stocks across different sectors — Apple (AAPL), The Coca-Cola Company (KO), JPMorgan Chase & Co. (JPM), and Chevron Corporation (CVX) — using Markowitz's portfolio theory. Daily closing prices for 2017–2018 are downloaded from Yahoo Finance, transformed into log returns, and analyzed descriptively to estimate the covariance matrix and determine the optimal portfolio weights. The minimum variance portfolio is obtained by minimizing portfolio risk, while the tangent portfolio is constructed by incorporating a risk-free asset and maximizing the Sharpe ratio, thereby identifying the optimal trade-off between risk and expected excess return.
 
 ## Methodology
 
-- **Data:** daily closing prices from Yahoo Finance (2017-01-01 to 2018-12-31), downloaded with `quantmod`.
-- **Returns:** daily log returns, $R_t = \ln(P_t / P_{t-1})$.
-- **Descriptive analysis:** summary statistics, skewness and violin/box plots for each asset.
+- **Data:** daily closing prices from Yahoo Finance (2017-01-01 to 2018-12-31), downloaded with `quantmod`. The risk-free rate is proxied by the U.S. 3-Month Treasury Bill yield, obtained from the Federal Reserve Economic Data (FRED) database (series DGS3MO) at daily frequency over the same period. The annualized yield is converted into a daily rate using 252 trading days, and the average daily risk-free rate is used in the construction of the tangent portfolio.
+- **Returns:** daily log returns, $r_t = \ln(P_t / P_{t-1})$.
+- **Descriptive analysis:** summary statistics, skewness, and violin/box plots for each asset, along with time-series plots of daily log returns to examine their evolution and compare their behavior over the study period.
 - **Distribution fitting:** goodness-of-fit tests to identify the best-fitting distribution for each asset's returns.
-- **Optimization:** sample covariance matrix $\Sigma$ and minimum variance weights
+- **Optimization:** estimation of the sample covariance matrix $\mathbf{\Sigma}$, computation of the minimum variance portfolio weights by minimizing portfolio variance, and construction of the tangent portfolio by incorporating the risk-free asset and maximizing the Sharpe ratio:
 
-$$\mathbf{w}_c = \frac{\Sigma^{-1}\mathbf{1}}{\mathbf{1}^\top \Sigma^{-1}\mathbf{1}}$$
+$$\vec{w}_c = \frac{\mathbf{\Sigma}^{-1}\mathbf{1}_m}{\mathbf{1}_m^\top\mathbf{\Sigma}^{-1}\mathbf{1}_m},$$
 
-- **Evaluation:** comparison of the minimum variance portfolio against an equally weighted portfolio.
+$$\vec{w}_T = \frac{\mathbf{\Sigma}^{-1}_s\left[\vec{\mathrm{E}(r)}_s-r_{f,d}\mathbf{1}_m\right]}{\mathbf{1}_m^\top\mathbf{\Sigma}^{-1}_s\left[\vec{\mathrm{E}(r)}_s-r_{f,d}\mathbf{1}_m\right]},$$
+
+- **Evaluation:** comparison of the performance of the minimum variance and tangent portfolios with that of an equally weighted portfolio.
 
 ## Results
 
@@ -36,7 +38,23 @@ $$\mathbf{w}_c = \frac{\Sigma^{-1}\mathbf{1}}{\mathbf{1}^\top \Sigma^{-1}\mathbf
 | Equally weighted (25% each) | 0.0000717 |
 | Minimum variance | **0.0000496** |
 
-The minimum variance portfolio reduces variance by about 31% compared with the equally weighted portfolio, and its variance is lower than that of any individual asset. Coca-Cola receives the largest weight because it has the lowest individual variance and low covariances with the other assets.
+**Tangent portfolio weights**
+
+| Asset | Weight |
+|---|---|
+| Apple (AAPL) | 68.10% |
+| Coca-Cola (KO) | 78.71% |
+| JPMorgan Chase (JPM) | 21.00% |
+| Chevron (CVX) | -67.82% |
+
+**Portfolio variance**
+
+| Portfolio | Variance |
+|---|---|
+| Equally weighted (25% each) | 0.0000717 |
+| Tangent | 0.0001719 |
+
+The minimum variance portfolio reduces variance by approximately 31% compared with the equally weighted portfolio, achieving the lowest risk among the portfolios considered. Coca-Cola receives the largest allocation due to its relatively low individual variance and favorable covariances with the other assets. In contrast, the tangent portfolio has a higher variance (0.0001719) than the equally weighted portfolio (0.0000717), but it offers an expected return of 0.0008132 and a Sharpe ratio of 0.0576. Its weights indicate substantial allocations to Apple and Coca-Cola, together with a **short position** in Chevron, reflecting the use of short selling to optimize the risk-return trade-off. These results illustrate the distinction between the two strategies: the minimum variance portfolio prioritizes risk reduction, whereas the tangent portfolio seeks to maximize expected excess return per unit of risk.
 
 Full report (Spanish): [Composición de portafolios.pdf](https://github.com/AlvaroGarcia02/markowitz-minimum-variance-portfolio/blob/main/Composicio%CC%81n%20de%20portafolios.pdf)
 
@@ -44,7 +62,7 @@ Full report (Spanish): [Composición de portafolios.pdf](https://github.com/Alva
 
 | Location | Content |
 |---|---|
-| `R/` | R script: data download, log returns, plots, covariance matrix and minimum variance portfolio |
+| `R/` | R script: data download, log returns, plots, covariance matrix, minimum variance and tangent portfolios |
 | `data/` | Daily log returns for each asset (generated by the script) |
 | `informe_cartera_minima_varianza.pdf` | Full report (Spanish) |
 
@@ -59,7 +77,7 @@ Full report (Spanish): [Composición de portafolios.pdf](https://github.com/Alva
 
 ## References
 
-- Jiménez Moscoso, J. A. (2022). *Introducción a la teoría estadística del riesgo*. Universidad Nacional de Colombia, Bogotá.
+- Jiménez Moscoso, J.A. (2026). *Introducción a las matemáticas financieras y a los modelos de inversión*. Universidad Nacional de Colombia, Bogotá.
 - Yahoo Finance — historical stock prices.
 - R Core Team (2026). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Vienna, Austria.
 
@@ -67,7 +85,7 @@ Full report (Spanish): [Composición de portafolios.pdf](https://github.com/Alva
 
 **Álvaro A. García G.**
 
-Project for the course *Teoría estadística del riesgo*, Department of Statistics, Universidad Nacional de Colombia (2026-1).
+Project for the course *Finanzas y modelos de inversión*, Department of Statistics, Universidad Nacional de Colombia (2026-2).
 
 ---
 
